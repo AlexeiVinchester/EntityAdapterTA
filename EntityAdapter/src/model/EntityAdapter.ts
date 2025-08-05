@@ -14,7 +14,7 @@ interface IUpdate<T> {
   changes: Partial<T>
 }
 
-interface IEntityAdapter<T extends {id: string}> {
+interface IEntityAdapter<T extends { id: string }> {
   getInitialState(): IEntityState<T>,
   addOne<S extends IEntityState<T>>(state: S, entity: T): S;
   addMany<S extends IEntityState<T>>(state: S, entities: T[]): S;
@@ -26,7 +26,7 @@ interface IEntityAdapter<T extends {id: string}> {
   setAll<S extends IEntityState<T>>(state: S, entities: T[]): S;
 }
 
-export function createEntityAdapter<T extends {id: string}>(): IEntityAdapter<T> {
+export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<T> {
   function getInitialState(): IEntityState<T> {
     return {
       allIds: [],
@@ -35,7 +35,7 @@ export function createEntityAdapter<T extends {id: string}>(): IEntityAdapter<T>
   };
 
   function addOne<S extends IEntityState<T>>(state: S, entity: T): S {
-    if(state.allIds.includes(entity.id)) {
+    if (state.allIds.includes(entity.id)) {
       return state;
     }
 
@@ -43,35 +43,60 @@ export function createEntityAdapter<T extends {id: string}>(): IEntityAdapter<T>
       ...state,
       allIds: [...state.allIds, entity.id],
       byId: {
-        ...state.byId, 
+        ...state.byId,
         [entity.id]: entity,
       }
     };
   }
 
-  function addMany<S extends IEntityState<T>>(state: S, entities: T[]): S{
+  function addMany<S extends IEntityState<T>>(state: S, entities: T[]): S {
     const newEntities = entities.filter(entity => !state.allIds.includes(entity.id));
 
-    if(!newEntities.length) {
+    if (!newEntities.length) {
       return state;
     }
 
     const newAllIds = newEntities.map(newEntity => newEntity.id);
-    const newById = newEntities.reduce((acc, entity) => {
-      acc[entity.id] = entity;
-      return acc
-    }, {} as Record<string, T>)
-    
+    const newById = Object.entries(
+      entities.map(
+        entity => [entity.id, entity]
+      )
+    );
+
     return {
       ...state,
       allIds: [...state.allIds, ...newAllIds],
-      byId: {...state.byId, ...newById}
+      byId: { ...state.byId, ...newById }
     };
+  }
+
+  function setAll<S extends IEntityState<T>>(state: S, entities: T[]): S {
+    if (!entities.length) {
+      return {
+        ...state,
+        allIds: [],
+        byId: {}
+      };
+    }
+
+    const newAllIds = entities.map(newEntity => newEntity.id);
+    const newById = Object.entries(
+      entities.map(
+        entity => [entity.id, entity]
+      )
+    );
+
+    return {
+      ...state,
+      allIds: newAllIds,
+      byId:newById
+    }
   }
 
   return {
     addOne,
     addMany,
+    setAll,
     getInitialState
-  }
-} 
+  };
+};
