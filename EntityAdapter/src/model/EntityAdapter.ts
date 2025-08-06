@@ -18,10 +18,12 @@ interface IEntityAdapter<T extends { id: string }> {
   getInitialState(): IEntityState<T>,
   addOne<S extends IEntityState<T>>(state: S, entity: T): S;
   addMany<S extends IEntityState<T>>(state: S, entities: T[]): S;
+  addManyWithAddOne<S extends IEntityState<T>>(state: S, entities: T[]): S;
   updateOne<S extends IEntityState<T>>(state: S, update: IUpdate<T>): S;
   updateMany<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S;
   removeOne<S extends IEntityState<T>>(state: S, key: string): S;
   removeMany<S extends IEntityState<T>>(state: S, keys: string[]): S;
+  removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S;
   removeAll<S extends IEntityState<T>>(state: S): S;
   setAll<S extends IEntityState<T>>(state: S, entities: T[]): S;
 }
@@ -61,7 +63,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
   };
 
   /*
-    Сhecks if there are already such entities and filtered only new entities
+    Сhecks if there are already such entities and filters only new entities
     If there are no new, return old state
     Return new state:
     - add new ids to allIds
@@ -69,7 +71,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
   */
 
   function addMany<S extends IEntityState<T>>(state: S, entities: T[]): S {
-    const newEntities = entities.filter(entity => !state.allIds.includes(entity.id));
+    const newEntities = entities.filter(entity => !state.byId[entity.id]);
 
     if (!newEntities.length) {
       return state;
@@ -87,6 +89,14 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
       byId: { ...state.byId, ...newById }
     };
   };
+
+  /*
+    The same as addMany, but with addOne
+  */
+
+  function addManyWithAddOne<S extends IEntityState<T>>(state: S, entities: T[]):S {
+    return entities.reduce((cur, entity) => addOne(cur, entity), state)
+  }
 
   /*
     If there are no entities, return empty state
@@ -128,7 +138,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
       return state;
     }
 
-    const {[key]: _, ...rest} = state.byId
+    const {[key]: _, ...rest} = state.byId;
 
     return {
       ...state, 
@@ -137,11 +147,47 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     };
   };
 
+  /*
+    Remove entities by ids:  
+    - if there are no such keys, return old state
+    - remove ids from allIds
+    - remove entities from byId
+  */
+
+  function removeMany<S extends IEntityState<T>>(state: S, keys: string[]): S {
+    if(!keys.some(key => state.byId[key])){
+      return state;
+    }
+
+    return {
+      ...state,
+      allIds: state.allIds.filter(id => !keys.includes(id)),
+      byId: {
+        ...Object.fromEntries(
+          Object
+          .entries(state.byId)
+          .filter(([id]) => !keys.includes(id))
+        )
+      }
+    }
+  };
+
+  /*
+    The same as removeMany, but inside uses removeOne
+  */
+
+  function removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S {
+    return keys.reduce((cur, key) => removeOne(cur, key), state)
+  }
+
   return {
     addOne,
     addMany,
+    addManyWithAddOne,
     setAll,
     getInitialState, 
     removeOne,
+    removeMany,
+    removeManyWithRemoveOne,
   };
 };
