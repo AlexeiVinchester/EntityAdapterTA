@@ -4,17 +4,20 @@ interface IUser {
   email: string;
 }
 
+type TEntityId = string;
+
 interface IEntityState<T> {
-  allIds: string[];
-  byId: Record<string, T>;
+  allIds: TEntityId[];
+  byId: Record<TEntityId, T>;
 }
 
 interface IUpdate<T> {
-  id: string;
+  id: TEntityId;
   changes: Partial<T>
 }
 
-interface IEntityAdapter<T extends { id: string }> {
+
+interface IEntityAdapter<T extends { id: TEntityId }> {
   getInitialState(): IEntityState<T>,
   addOne<S extends IEntityState<T>>(state: S, entity: T): S;
   addMany<S extends IEntityState<T>>(state: S, entities: T[]): S;
@@ -22,15 +25,16 @@ interface IEntityAdapter<T extends { id: string }> {
   updateOne<S extends IEntityState<T>>(state: S, update: IUpdate<T>): S;
   updateMany<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S;
   updateManyWithUpdateOne<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S;
-  removeOne<S extends IEntityState<T>>(state: S, key: string): S;
-  removeMany<S extends IEntityState<T>>(state: S, keys: string[]): S;
-  removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S;
+  removeOne<S extends IEntityState<T>>(state: S, key: TEntityId): S;
+  removeMany<S extends IEntityState<T>>(state: S, keys: TEntityId[]): S;
+  removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: TEntityId[]): S;
   removeAll<S extends IEntityState<T>>(state: S): S;
   setAll<S extends IEntityState<T>>(state: S, entities: T[]): S;
   selectAll<S extends IEntityState<T>>(state: S): T[];
+  selectIds<S extends IEntityState<T>>(state: S): TEntityId[];
 }
 
-export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<T> {
+export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapter<T> {
 
   /*
     Return standart structure with allIds and byId empty fields
@@ -80,7 +84,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     }
 
     const newAllIds = newEntities.map(newEntity => newEntity.id);
-    const newById = newEntities.reduce<Record<string, T>>((cur, entity) => {
+    const newById = newEntities.reduce<Record<TEntityId, T>>((cur, entity) => {
       cur[entity.id] = entity;
       return cur;
     }, {});
@@ -115,7 +119,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     }
 
     const newAllIds = entities.map(newEntity => newEntity.id);
-    const newById = entities.reduce<Record<string, T>>((cur, entity) => {
+    const newById = entities.reduce<Record<TEntityId, T>>((cur, entity) => {
       cur[entity.id] = entity;
       return cur;
     }, {});
@@ -134,7 +138,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     - remove entity from byId
   */
 
-  function removeOne<S extends IEntityState<T>>(state: S, key: string): S {
+  function removeOne<S extends IEntityState<T>>(state: S, key: TEntityId): S {
     if (!state.byId[key]) {
       return state;
     }
@@ -155,7 +159,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     - remove entities from byId
   */
 
-  function removeMany<S extends IEntityState<T>>(state: S, keys: string[]): S {
+  function removeMany<S extends IEntityState<T>>(state: S, keys: TEntityId[]): S {
     if (!keys.some(key => state.byId[key])) {
       return state;
     }
@@ -175,7 +179,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     The same as removeMany, but inside uses removeOne
   */
 
-  function removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S {
+  function removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: TEntityId[]): S {
     return keys.reduce((cur, key) => removeOne(cur, key), state)
   }
 
@@ -231,7 +235,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
       ...state,
       byId: {
         ...state.byId,
-        ...validUpdates.reduce<Record<string, T>>((cur, update) => {
+        ...validUpdates.reduce<Record<TEntityId, T>>((cur, update) => {
           cur[update.id] = {
             ...state.byId[update.id],
             ...update.changes,
@@ -258,6 +262,14 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     return state.allIds.map(id => state.byId[id]);
   }
 
+  /*
+    Return array of ids
+  */
+
+  function selectIds<S extends IEntityState<T>>(state: S): TEntityId[] {
+    return state.allIds;
+  }
+
   return {
     addOne,
     addMany,
@@ -272,5 +284,6 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     updateMany,
     updateManyWithUpdateOne,
     selectAll,
+    selectIds
   };
 };
