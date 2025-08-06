@@ -27,6 +27,7 @@ interface IEntityAdapter<T extends { id: string }> {
   removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S;
   removeAll<S extends IEntityState<T>>(state: S): S;
   setAll<S extends IEntityState<T>>(state: S, entities: T[]): S;
+  selectAll<S extends IEntityState<T>>(state: S): T[];
 }
 
 export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<T> {
@@ -249,6 +250,14 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     return updates.reduce((cur, update) => updateOne(cur, update), state);
   };
 
+  /*
+    Return array of entities in ids order
+  */
+
+  function selectAll<S extends IEntityState<T>>(state: S): T[] {
+    return state.allIds.map(id => state.byId[id]);
+  }
+
   return {
     addOne,
     addMany,
@@ -262,5 +271,6 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     updateOne,
     updateMany,
     updateManyWithUpdateOne,
+    selectAll,
   };
 };
