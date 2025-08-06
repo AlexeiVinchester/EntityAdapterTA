@@ -36,7 +36,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     return {
       allIds: [],
       byId: {}
-    }
+    };
   };
 
   /*
@@ -58,7 +58,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
         [entity.id]: entity,
       }
     };
-  }
+  };
 
   /*
     Сhecks if there are already such entities and filtered only new entities
@@ -79,14 +79,14 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     const newById = newEntities.reduce<Record<string, T>>((cur, entity) => {
       cur[entity.id] = entity;
       return cur;
-    }, {})
+    }, {});
 
     return {
       ...state,
       allIds: [...state.allIds, ...newAllIds],
       byId: { ...state.byId, ...newById }
     };
-  }
+  };
 
   /*
     If there are no entities, return empty state
@@ -107,19 +107,41 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     const newById = entities.reduce<Record<string, T>>((cur, entity) => {
       cur[entity.id] = entity;
       return cur;
-    }, {})
+    }, {});
 
     return {
       ...state,
       allIds: newAllIds,
       byId:newById
+    };
+  };
+
+  /* 
+    Remove entity by it's id
+    - if there are no such id, resurn old state
+    - remove id from allIds
+    - remove entity from byId
+  */
+
+  function removeOne<S extends IEntityState<T>>(state: S, key: string): S {
+    if(!state.byId[key]) {
+      return state;
     }
-  }
+
+    const {[key]: _, ...rest} = state.byId
+
+    return {
+      ...state, 
+      allIds: state.allIds.filter(oldId => oldId !== key),
+      byId: rest
+    };
+  };
 
   return {
     addOne,
     addMany,
     setAll,
-    getInitialState
+    getInitialState, 
+    removeOne,
   };
 };
