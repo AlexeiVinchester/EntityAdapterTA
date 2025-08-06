@@ -21,6 +21,7 @@ interface IEntityAdapter<T extends { id: string }> {
   addManyWithAddOne<S extends IEntityState<T>>(state: S, entities: T[]): S;
   updateOne<S extends IEntityState<T>>(state: S, update: IUpdate<T>): S;
   updateMany<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S;
+  updateManyWithUpdateOne<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S;
   removeOne<S extends IEntityState<T>>(state: S, key: string): S;
   removeMany<S extends IEntityState<T>>(state: S, keys: string[]): S;
   removeManyWithRemoveOne<S extends IEntityState<T>>(state: S, keys: string[]): S;
@@ -211,6 +212,43 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     };
   };
 
+  /*
+    Update more then one entity
+    - check valid updates from state (filter by ids in state)
+    - if there are no valid updates, return old state
+    - update each id in byId, saving old ids
+  */
+
+  function updateMany<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S {
+    const validUpdates = updates.filter(update => state.byId[update.id]);
+
+    if(!validUpdates.length) {
+      return state;
+    }
+
+    return {
+      ...state,
+      byId: {
+        ...state.byId,
+        ...validUpdates.reduce<Record<string, T>>((cur, update) => {
+          cur[update.id] = {
+            ...state.byId[update.id],
+            ...update.changes,
+          };
+
+          return cur;
+        }, {})
+      },
+    };
+  };
+
+  /*
+    UpdateMany with using of updateOne method inside - simple realisation
+  */
+  function updateManyWithUpdateOne<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S {
+    return updates.reduce((cur, update) => updateOne(cur, update), state);
+  };
+
   return {
     addOne,
     addMany,
@@ -220,7 +258,9 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     removeOne,
     removeMany,
     removeAll,
-    updateOne,
     removeManyWithRemoveOne,
+    updateOne,
+    updateMany,
+    updateManyWithUpdateOne,
   };
 };
