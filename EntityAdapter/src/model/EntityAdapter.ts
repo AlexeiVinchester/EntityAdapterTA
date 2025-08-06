@@ -188,6 +188,29 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     };
   };
 
+  /*
+    Update one entity according to changes in IUpdate
+    - if there is no such id, return old state
+    - update state, and also in byIds update current entity with changes
+  */
+
+  function updateOne<S extends IEntityState<T>>(state: S, update: IUpdate<T>): S {
+    if(!state.byId[update.id]){
+      return state;
+    }
+    
+    return {
+      ...state,
+      byId: {
+        ...state.byId,
+        [update.id]: {
+          ...state.byId[update.id],
+          ...update.changes
+        }
+      }
+    };
+  };
+
   return {
     addOne,
     addMany,
@@ -197,6 +220,7 @@ export function createEntityAdapter<T extends { id: string }>(): IEntityAdapter<
     removeOne,
     removeMany,
     removeAll,
+    updateOne,
     removeManyWithRemoveOne,
   };
 };
