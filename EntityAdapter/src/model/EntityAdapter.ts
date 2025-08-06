@@ -33,6 +33,7 @@ interface IEntityAdapter<T extends { id: TEntityId }> {
   selectAll<S extends IEntityState<T>>(state: S): T[];
   selectIds<S extends IEntityState<T>>(state: S): TEntityId[];
   selectTotal<S extends IEntityState<T>>(state: S): number;
+  selectById<S extends IEntityState<T>>(state: S, id: TEntityId): T | undefined;
 }
 
 export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapter<T> {
@@ -277,7 +278,16 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
 
   function selectTotal<S extends IEntityState<T>>(state: S): number {
     return state.allIds.length;
-  }
+  };
+
+  /*
+    Return entity by it's id:
+    - if there are no such id, return undefined
+  */
+
+  function selectById<S extends IEntityState<T>>(state: S, id: TEntityId): T | undefined  {
+    return state.byId[id];
+  };
 
   return {
     addOne,
@@ -295,5 +305,6 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
     selectAll,
     selectIds,
     selectTotal,
+    selectById,
   };
 };
