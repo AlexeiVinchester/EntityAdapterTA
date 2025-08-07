@@ -1,4 +1,5 @@
 import classes from './index.module.css'
+import { userAdapter } from './model/execution.ts';
 
 function App() {
 
@@ -9,4 +10,4 @@ function App() {
   )
 }
 
-export default App
+export default App;

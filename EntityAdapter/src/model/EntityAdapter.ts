@@ -1,9 +1,3 @@
-interface IUser {
-  id: string;
-  name: string;
-  email: string;
-}
-
 type TEntityId = string;
 
 interface IEntityState<T> {
@@ -36,7 +30,7 @@ interface IEntityAdapter<T extends { id: TEntityId }> {
   selectById<S extends IEntityState<T>>(state: S, id: TEntityId): T | undefined;
 }
 
-export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapter<T> {
+function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapter<T> {
 
   /*
     Return standart structure with allIds and byId empty fields
@@ -203,10 +197,10 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
   */
 
   function updateOne<S extends IEntityState<T>>(state: S, update: IUpdate<T>): S {
-    if(!state.byId[update.id]){
+    if (!state.byId[update.id]) {
       return state;
     }
-    
+
     return {
       ...state,
       byId: {
@@ -229,7 +223,7 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
   function updateMany<S extends IEntityState<T>>(state: S, updates: IUpdate<T>[]): S {
     const validUpdates = updates.filter(update => state.byId[update.id]);
 
-    if(!validUpdates.length) {
+    if (!validUpdates.length) {
       return state;
     }
 
@@ -285,7 +279,7 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
     - if there are no such id, return undefined
   */
 
-  function selectById<S extends IEntityState<T>>(state: S, id: TEntityId): T | undefined  {
+  function selectById<S extends IEntityState<T>>(state: S, id: TEntityId): T | undefined {
     return state.byId[id];
   };
 
@@ -308,3 +302,5 @@ export function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapt
     selectById,
   };
 };
+
+export { createEntityAdapter }
