@@ -1,11 +1,11 @@
-type TEntityId = string;
+import type { TEntityId } from "./data";
 
 interface IEntityState<T> {
   allIds: TEntityId[];
   byId: Record<TEntityId, T>;
 }
 
-interface IUpdate<T> {
+export interface IUpdate<T> {
   id: TEntityId;
   changes: Partial<T>
 }

@@ -1,115 +1,28 @@
+import { defaultUsers, usersChanges, type IUser } from "./data";
 import { createEntityAdapter } from "./EntityAdapter";
-
-export interface IUser {
-  id: string;
-  name: string;
-  email: string;
-}
 
 const userAdapter = createEntityAdapter<IUser>();
 let userState = userAdapter.getInitialState();
 console.log("Initial state: ", userState);
 
-userState = userAdapter.addOne(userState, {
-  id: "u1",
-  name: "Alexei",
-  email: "alexei@gmail.com"
-});
-
+userState = userAdapter.addOne(userState, defaultUsers[0]);
 console.log("State after addOne method: ", userState);
 
-userState = userAdapter.addMany(userState, [
-  {
-    id: "u2",
-    name: "Aliaksandr",
-    email: "aliaksandr@gmail.com"
-  },
-  {
-    id: "u3",
-    name: "Dmitriy",
-    email: "dmitriy@gmail.com"
-  },
-]);
-
+userState = userAdapter.addMany(userState, defaultUsers.slice(1, 3));
 console.log("State after addMany method: ", userState);
 
-userState = userAdapter.addManyWithAddOne(userState, [
-  {
-    id: "u4",
-    name: "Mikhail",
-    email: "mikhail@gmail.com"
-  },
-  {
-    id: "u5",
-    name: "Ivan",
-    email: "ivan@gmail.com"
-  },
-  {
-    id: "u2",
-    name: "Dmitriy",
-    email: "dmitriy@gmail.com"
-  },
-  {
-    id: "u6",
-    name: "Vladislav",
-    email: "vladislav@gmail.com"
-  },
-]);
-
+userState = userAdapter.addManyWithAddOne(userState, defaultUsers.slice(3, 6));
 console.log("State after addManyWithAddOne method: ", userState);
 
-userState = userAdapter.updateOne(userState, {
-  id: "u1",
-  changes: {
-    email: "testUpdate@gmail.com"
-  }
-});
+userState = userAdapter.updateOne(userState, usersChanges[0]);
 
 console.log("State after updateOne method: ", userState);
 
-userState = userAdapter.updateMany(userState, [
-  {
-    id: "u3",
-    changes: {
-      email: "testUpdate@gmail.com"
-    }
-  },
-  {
-    id: "u2",
-    changes: {
-      email: "testUpdate@gmail.com"
-    }
-  },
-  {
-    id: "u6",
-    changes: {
-      email: "testUpdate@gmail.com"
-    }
-  }
-]);
+userState = userAdapter.updateMany(userState, usersChanges.slice(1, 3));
 
 console.log("State after updateMany method: ", userState);
 
-userState = userAdapter.updateManyWithUpdateOne(userState, [
-  {
-    id: "u4",
-    changes: {
-      email: "__testUpdate@gmail.com"
-    }
-  },
-  {
-    id: "u5",
-    changes: {
-      email: "__testUpdate@gmail.com"
-    }
-  },
-  {
-    id: "u6",
-    changes: {
-      email: "__testUpdate@gmail.com"
-    }
-  }
-]);
+userState = userAdapter.updateManyWithUpdateOne(userState, usersChanges.slice(4, 6));
 
 console.log("State after updateManyWithUpdateOne method: ", userState);
 
@@ -138,3 +51,9 @@ console.log("UserState after remove u3, u2: ", userState);
 console.log("New amount of users: ", userAdapter.selectTotal(userState));
 
 export { userAdapter };
+
+userState = userAdapter.removeAll(userState);
+console.log("UserState after remove all: ", userState);
+
+userState = userAdapter.setAll(userState, defaultUsers);
+console.log("New user state with all users: ", userState);
