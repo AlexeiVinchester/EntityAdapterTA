@@ -1,4 +1,4 @@
-import type { IUpdate } from "./EntityAdapter";
+import { IUpdate } from "./EntityAdapter";
 
 export type TEntityId = string;
 

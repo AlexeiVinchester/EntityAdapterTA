@@ -10,7 +10,6 @@ export interface IUpdate<T> {
   changes: Partial<T>
 }
 
-
 interface IEntityAdapter<T extends { id: TEntityId }> {
   getInitialState(): IEntityState<T>,
   addOne<S extends IEntityState<T>>(state: S, entity: T): S;
@@ -303,4 +302,4 @@ function createEntityAdapter<T extends { id: TEntityId }>(): IEntityAdapter<T> {
   };
 };
 
-export { createEntityAdapter }
+export { createEntityAdapter };
